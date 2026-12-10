@@ -118,14 +118,14 @@ jobs:
         uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
         with:
           path: ${{ env.PLUGIN_DIR }}/lely-prefix
-          key: lely-${{ needs.prepare.outputs.lely }}-bookworm-${{ matrix.arch }}
+          key: lely-${{ needs.prepare.outputs.lely }}-trixie-${{ matrix.arch }}
 
       - name: Build the CAN library
         if: steps.cache.outputs.cache-hit != 'true'
         env:
           LELY: ${{ needs.prepare.outputs.lely }}
         run: |
-          docker run --rm -v "$PWD/$PLUGIN_DIR:/plugin" -e LELY debian:bookworm-slim bash -euc '
+          docker run --rm -v "$PWD/$PLUGIN_DIR:/plugin" -e LELY debian:trixie-slim bash -euc '
             apt-get update -qq
             apt-get install -y -qq --no-install-recommends autoconf automake libtool make g++ git ca-certificates >/dev/null
             git clone --quiet https://gitlab.com/lely_industries/lely-core.git /lely
