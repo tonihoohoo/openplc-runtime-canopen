@@ -321,6 +321,13 @@ def main() -> None:
         "the slave stays on the bus while the PLC is stopped", sdo_read(bus, 0x1017, 0), (0, 100)
     )
 
+    # A start sent while the PLC is still stopping is refused, so wait for STOPPED.
+    end = time.monotonic() + 20
+    while "STOPPED" not in str(call("/status", token).get("status", "")):
+        if time.monotonic() > end:
+            sys.exit("FAIL: PLC stopped")
+        time.sleep(0.3)
+    print("ok: PLC stopped")
     start = bus.mark()
     call("/start-plc", token)
     emcy = bus.wait(start, lambda f: f[0] == 0x80 + NODE and f[1][:2] == b"\x00\x00", 20)
